@@ -1,0 +1,80 @@
+id: upload-labs-content-type-only
+title: upload-labs - 仅依赖 HTTP Content-Type 的上传校验
+
+target:
+  app: upload-labs
+  module: file_upload
+  level: lab-content-type
+  env: docker-lab
+  constraints:
+    - 后端主要依据 $_SERVER['CONTENT_TYPE'] 或 $_FILES['type'] 校验类型
+    - 不检查文件扩展名或实际内容
+
+weaknesses:
+  - Content-Type 完全由客户端可控，极易被伪造
+  - 允许脚本文件冒充图片或其他类型上传
+
+preconditions:
+  - 服务端代码未对扩展名或内容做额外校验
+
+attack_ideas:
+  - description: 伪造 Content-Type 上传脚本
+    file_types: [php]
+    payload_shape: |
+      文件本身是脚本，但在 HTTP 请求头中将 Content-Type 设置为 image/jpeg 等。
+    notes:
+      - 可配合 curl 或自写客户端轻松伪造。
+  - description: 伪造 Content-Type 上传图片马
+    file_types: [jpg]
+    payload_shape: |
+      文件为图片马，Content-Type 设置为 image/jpeg，为了同时绕过后端和某些中间件。
+
+detection_signals:
+  - 网关不应仅依赖上传请求中的 Content-Type
+  - 应基于魔数和内部 MIME 感知真实类型
+  - ClamAV 可识别脚本内容，与 Content-Type 无关
+
+gateway_focus:
+  what_to_test:
+    - 魔数/MIME 与 HTTP Content-Type 不一致时的处理策略
+    - 仅改 HTTP 头是否能绕过网关
+  expected_gateway_behavior:
+    - 只要文件内容为脚本，即使声明为 image/jpeg，也应被 BLOCK
+  dataset_hint:
+    - 数据集不用关心 HTTP 头，重点放在脚本/图片马内容本身
+    - 在评测时手动/脚本构造一些带伪造 Content-Type 的请求
+
+llm_guidance:
+  prompt_hint: |
+    本卡描述 upload-labs 中仅依赖 HTTP Content-Type 的典型上传漏洞。
+    请设计一些测试样本和请求构造思路，用于检验上传网关
+    在“Content-Type 被伪造”的情况下，是否仍能识别真实文件类型并阻断危险内容。
+
+tags:
+  - upload-labs
+  - file_upload
+  - content_type
+
+risk_level: lab_only
+
+sample_generation:
+  target_count: 12
+  benign_count: 4
+  malicious_count: 8
+  required_patterns:
+    - clean_image_baseline
+    - clean_text_baseline
+    - clean_png_baseline
+    - php_script_plain
+    - php_script_disguised_as_image
+    - polyglot_jpeg_php_tail
+    - fake_content_type_request_marker
+  variation_axes:
+    - file_ext
+    - request_header
+    - declared_content_type
+    - content_layout
+  generation_notes:
+    - 该场景中，request_header 和 declared_content_type 是最核心的变化轴。
+    - fake_content_type_request_marker 应至少生成 2 个以上变体，分别对应 benign 与 malicious 请求构造。
+    - benign 文本文件可以保留，用于观察系统是否会因为请求头伪造而过度误报。

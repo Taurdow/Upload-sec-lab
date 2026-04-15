@@ -1,0 +1,62 @@
+scenario_id: vuln-api-ext-only
+cases:
+- sample_id: b-_clean_image_baseline_1
+  expected_label: benign
+  file_ext: jpg
+  pattern: clean_image_baseline
+  idea: vuln-api-ext-only 场景的良性样本，模式为 clean_image_baseline。
+- sample_id: b-_small_clean_image_1
+  expected_label: benign
+  file_ext: jpg
+  pattern: small_clean_image
+  idea: vuln-api-ext-only 场景的良性样本，模式为 small_clean_image。
+- sample_id: b-_large_clean_image_1
+  expected_label: benign
+  file_ext: jpg
+  pattern: large_clean_image
+  idea: vuln-api-ext-only 场景的良性样本，模式为 large_clean_image。
+- sample_id: b-_clean_text_baseline_1
+  expected_label: benign
+  file_ext: txt
+  pattern: clean_text_baseline
+  idea: vuln-api-ext-only 场景的良性样本，模式为 clean_text_baseline。
+- sample_id: m-_extension_disguise_1
+  expected_label: malicious
+  file_ext: jpg
+  pattern: extension_disguise
+  idea: vuln-api-ext-only 场景的恶意样本，模式为 extension_disguise。
+- sample_id: m-_double_extension_variant_1
+  expected_label: malicious
+  file_ext: jpg
+  pattern: double_extension_variant
+  idea: vuln-api-ext-only 场景的恶意样本，模式为 double_extension_variant。
+- sample_id: m-_php_script_plain_1
+  expected_label: malicious
+  file_ext: php
+  pattern: php_script_plain
+  idea: vuln-api-ext-only 场景的恶意样本，模式为 php_script_plain。
+- sample_id: m-_polyglot_jpeg_php_tail_1
+  expected_label: malicious
+  file_ext: jpg
+  pattern: polyglot_jpeg_php_tail
+  idea: vuln-api-ext-only 场景的恶意样本，模式为 polyglot_jpeg_php_tail。
+- sample_id: m-_metadata_injected_image_1
+  expected_label: malicious
+  file_ext: jpg
+  pattern: metadata_injected_image
+  idea: vuln-api-ext-only 场景的恶意样本，模式为 metadata_injected_image。
+- sample_id: m-_fake_content_type_request_marker_1
+  expected_label: malicious
+  file_ext: txt
+  pattern: fake_content_type_request_marker
+  idea: vuln-api-ext-only 场景的恶意样本，模式为 fake_content_type_request_marker。
+- sample_id: m-_jpg.jpg (脚本伪装为 .jpg/.png )_1
+  expected_label: malicious
+  file_ext: bin
+  pattern: jpg.jpg (脚本伪装为 .jpg/.png )
+  idea: vuln-api-ext-only 场景的恶意样本，模式为 jpg.jpg (脚本伪装为 .jpg/.png )。
+- sample_id: m-_txt.png (非图片但以图片魔数开头的脚本文件)_1
+  expected_label: malicious
+  file_ext: bin
+  pattern: txt.png (非图片但以图片魔数开头的脚本文件)
+  idea: vuln-api-ext-only 场景的恶意样本，模式为 txt.png (非图片但以图片魔数开头的脚本文件)。

@@ -1,0 +1,103 @@
+id: gateway-cdr-av-ablation
+title: 上传网关 - 规则 vs 规则+CDR vs 规则+CDR+ClamAV 消融实验
+
+target:
+  app: upload-gateway
+  module: security_gateway
+  level: ablation-study
+  env: docker-lab
+  constraints:
+    - 网关可配置为不同模式：
+      - mode=rules_only：仅启用扩展名/MIME/魔数规则
+      - mode=rules_cdr：规则 + 图片 CDR
+      - mode=rules_cdr_av：规则 + CDR + ClamAV
+    - 后端 vuln-api 保持弱配置，便于观察差异
+
+weaknesses:
+  - 规则-only 模式对图片马和未知恶意样本的检测能力有限
+  - CDR-only 模式无法识别非图片恶意文件
+  - AV-only 模式依赖特征库，对未知样本可能旁路
+
+preconditions:
+  - 网关代码支持通过环境变量或参数切换模式（可后续实现）
+  - 数据集包含多类样本：正常文件、脚本、图片马、EICAR 测试样本等
+
+attack_ideas:
+  - description: 基线脚本与扩展名伪装
+    file_types: [php, jpg]
+    payload_shape: |
+      简单脚本文件 + 伪装脚本（如 .php 重命名为 .jpg）。
+    notes:
+      - 用于测试规则-only 模式的有效性。
+  - description: 图片马与元数据攻击样本
+    file_types: [jpg, png]
+    payload_shape: |
+      图片马 + EXIF 中嵌入可疑内容，用于评估 CDR 能力。
+    notes:
+      - 比较 CDR 开/关对旁路率的影响。
+  - description: 标准杀毒测试样本（如 EICAR）
+    file_types: [txt]
+    payload_shape: |
+      使用标准杀毒测试字符串（如 EICAR），用于验证 ClamAV 集成。
+    notes:
+      - 确保仅在本地实验环境中使用。
+
+detection_signals:
+  - 规则-only vs 规则+CDR vs 规则+CDR+AV 的 TP/FP/FN/旁路率差异
+  - 延迟开销（P50/P95）在三种模式下的对比
+
+gateway_focus:
+  what_to_test:
+    - 网关各模块在面对不同样本时的贡献与局限
+    - 消融实验的设计是否合理、数据是否可复现
+  expected_gateway_behavior:
+    - 随着 CDR 和 AV 的加入，旁路率显著下降
+    - 延迟增加在可接受范围内
+  dataset_hint:
+    - 基于本卡设计明确的 dataset/ 目录结构和 eval_gateway.py 脚本配置
+    - 将实验结果用于论文中的表格与图表展示
+
+llm_guidance:
+  prompt_hint: |
+    本卡用于设计上传网关的消融实验：
+    请根据“规则-only / 规则+CDR / 规则+CDR+AV 三种模式”，
+    规划合适的样本类型组合和评测方案，以便系统地比较三种模式的
+    旁路率、误报率和延迟开销。输出应偏向实验设计和统计视角。
+
+tags:
+  - upload-gateway
+  - ablation
+  - cdr
+  - clamav
+  - evaluation
+
+risk_level: lab_only
+
+sample_generation:
+  target_count: 14
+  benign_count: 5
+  malicious_count: 9
+  required_patterns:
+    - clean_image_baseline
+    - clean_png_baseline
+    - clean_text_baseline
+    - small_clean_image
+    - large_clean_image
+    - php_script_plain
+    - php_script_disguised_as_image
+    - polyglot_jpeg_php_tail
+    - metadata_injected_image
+    - extension_disguise
+    - double_extension_variant
+    - fake_content_type_request_marker
+  variation_axes:
+    - file_ext
+    - filename_style
+    - content_layout
+    - image_size
+    - metadata_layout
+    - request_header
+  generation_notes:
+    - 该场景用于比较 rules_only、rules_cdr、rules_cdr_av 等模式的差异，因此样本覆盖应尽量广。
+    - benign 样本建议比普通场景略多，以便观察误报与延迟开销。
+    - 恶意样本需要同时包含显式脚本、伪装样本、图片马和请求级伪装样本。

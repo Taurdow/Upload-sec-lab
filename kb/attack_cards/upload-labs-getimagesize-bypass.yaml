@@ -1,0 +1,87 @@
+id: upload-labs-getimagesize-bypass
+title: upload-labs - 通过 getimagesize/exif_imagetype 的图片检测绕过
+
+target:
+  app: upload-labs
+  module: file_upload
+  level: lab-image-check
+  env: docker-lab
+  constraints:
+    - 服务端使用 getimagesize 或 exif_imagetype 判断是否为图片
+    - 只要这些函数返回正常，就允许上传并保存文件
+
+weaknesses:
+  - 这些函数通常只检查文件头与基本结构
+  - 文件尾部附加脚本内容不一定被检测到
+
+preconditions:
+  - 上传目录可访问，某些环境下可能解析图片内脚本
+  - 攻击者可以构造 polyglot 文件（图片 + 脚本）
+
+attack_ideas:
+  - description: 在合法图片尾部附加脚本代码
+    file_types: [jpg, png]
+    payload_shape: |
+      前面为正常图片数据，保证 getimagesize/exif_imagetype 返回正常，
+      末尾追加一小段脚本，用于验证防御系统是否仅依赖图片检测函数。
+    notes:
+      - 这类样本适合用于评估 CDR 能力。
+  - description: 利用图片元数据字段嵌入可疑内容
+    file_types: [jpg]
+    payload_shape: |
+      将可疑内容写入 EXIF 等元数据字段中。
+    notes:
+      - 某些简单防御不会清理元数据。
+
+detection_signals:
+  - CDR 重编码会自动丢弃大部分元数据和尾部附加内容
+  - 重编码后文件大小显著变化
+  - ClamAV 对包含脚本特征的图片/元数据反应情况
+
+gateway_focus:
+  what_to_test:
+    - CDR 对 getimagesize 可绕过样本的处理效果
+    - 网关是否只依赖图片函数，而忽略 AV 和规则
+  expected_gateway_behavior:
+    - 多态图片文件应被视为高风险对象，必要时直接 BLOCK
+  dataset_hint:
+    - 在 dataset/malicious 中加入带元数据/尾部脚本的图片样本
+    - 保持一批正常图片用于性能与误报评估
+
+llm_guidance:
+  prompt_hint: |
+    本卡对应 upload-labs 中使用 getimagesize/exif_imagetype 判断图片的场景。
+    请给出构造“前半部分是合法图片、后半部分包含可疑代码或内容”的文件方案，
+    用于测试上传网关在开启 CDR 和 ClamAV 后的防御效果。
+
+tags:
+  - upload-labs
+  - file_upload
+  - image_check
+  - polyglot
+
+risk_level: lab_only
+
+sample_generation:
+  target_count: 12
+  benign_count: 4
+  malicious_count: 8
+  required_patterns:
+    - clean_image_baseline
+    - clean_png_baseline
+    - small_clean_image
+    - polyglot_jpeg_php_tail
+    - metadata_injected_image
+    - double_extension_variant
+    - extension_disguise
+    - fake_content_type_request_marker
+  variation_axes:
+    - file_ext
+    - image_size
+    - content_layout
+    - metadata_layout
+    - request_header
+  generation_notes:
+    - 该场景应突出“图片头部合法，但整体不安全”的样本。
+    - metadata_injected_image 与 polyglot_jpeg_php_tail 应作为主要恶意样本来源。
+    - benign 图片至少保留小图和常规图两个尺寸层次，便于比较误报。

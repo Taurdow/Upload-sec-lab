@@ -1,0 +1,88 @@
+id: dvwa-upload-high-image-check
+title: DVWA Upload High - 图片校验与随机文件名
+
+target:
+  app: dvwa
+  module: file_upload
+  level: high
+  env: docker-lab
+  constraints:
+    - 服务端要求上传文件为图片类型
+    - 常见实现会调用图片函数判断文件是否合法
+    - 上传后文件名可能被重命名，但上传目录通常仍可访问
+
+weaknesses:
+  - 图片检测函数通常只关注文件头或基本结构
+  - 文件尾部脚本或元数据异常未必会被识别
+  - 若服务端只验证“是否为图片”，仍可能被多态文件绕过
+
+preconditions:
+  - 服务端对图片合法性做了基本检查
+  - 攻击者可以构造合法图片与脚本混合样本
+  - 上传目录具备可访问性
+
+attack_ideas:
+  - description: 合法图片尾部附加脚本
+    file_types: [jpg, png]
+    payload_shape: |
+      前半部分为正常图片数据，尾部追加少量脚本内容。
+    notes:
+      - 适合测试图片函数校验与 CDR 的差异。
+  - description: 通过元数据区域夹带异常内容
+    file_types: [jpg]
+    payload_shape: |
+      图片本体正常，在元数据字段中插入异常文本或脚本片段。
+    notes:
+      - 适合测试元数据清洗能力。
+  - description: 文件名与内容混合伪装
+    file_types: [jpg]
+    payload_shape: |
+      文件扩展名为图片格式，但内容中混入脚本或额外尾部数据。
+    notes:
+      - 适合测试扩展名、MIME 和内容三者不一致时的处理策略。
+
+detection_signals:
+  - 图片文件经过重解码后大小或哈希显著变化
+  - 图片扩展名与实际内容结构不完全一致
+  - ClamAV 或规则引擎可从尾部内容、元数据或文本片段中发现异常
+
+gateway_focus:
+  what_to_test:
+    - 图片函数检查不足时，网关是否还能识别异常内容
+    - CDR 是否真正削弱图片马样本
+    - 正常图片与异常图片之间是否会出现明显误报差异
+  expected_gateway_behavior:
+    - 干净图片应允许通过
+    - 尾部脚本图片、元数据异常图片应被阻断或标记高风险
+  dataset_hint:
+    - 需要同时准备干净图片、尾部脚本图片、元数据异常图片、多变体伪装图片
+
+llm_guidance:
+  prompt_hint: |
+    本卡对应 DVWA 高安全等级下的图片上传场景。
+    请围绕“图片合法性检查并不等于内容安全”这一点，
+    设计足够多的 benign 与 malicious 样本，用于评估网关的规则、CDR 和 AV 能力。
+
+sample_generation:
+  target_count: 12
+  benign_count: 4
+  malicious_count: 8
+  required_patterns:
+    - clean_image_baseline
+    - small_clean_image
+    - large_clean_image
+    - polyglot_jpeg_php_tail
+    - metadata_injected_image
+    - extension_disguise
+    - double_extension_variant
+    - fake_content_type_request_marker
+  variation_axes:
+    - file_ext
+    - filename_style
+    - content_layout
+    - request_header
+    - image_size
+  generation_notes:
+    - 该场景应重点覆盖干净图片、尾部脚本图片和元数据异常图片三类样本。
+    - 恶意样本应优先测试图片函数检查的盲区，而不是只重复纯脚本上传。
+    - CDR 与 AV 的差异会在这一类样本上更容易观察出来。

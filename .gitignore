@@ -1,0 +1,43 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.venv/
+venv/
+env/
+
+# Logs
+*.log
+logging/
+
+# Evaluation outputs
+dataset/_tmp_eval/
+
+# Generated datasets
+dataset/benign/
+dataset/malicious/
+
+# Uploaded files
+upload-gateway/uploads/
+
+# Database / service data
+pg-data/
+*.sqlite3
+
+# Frontend
+dashboard-frontend/node_modules/
+dashboard-frontend/.next/
+dashboard-frontend/out/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+
+# Environment files
+.env
+.env.*

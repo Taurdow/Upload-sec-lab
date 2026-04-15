@@ -1,0 +1,62 @@
+scenario_id: dvwa-upload-medium-ext-filter
+cases:
+- sample_id: cleaned_benign_sample__clean_image_baseline_1
+  expected_label: benign
+  file_ext: jpg
+  pattern: clean_image_baseline
+  idea: dvwa-upload-medium-ext-filter 场景的良性样本，模式为 clean_image_baseline。
+- sample_id: cleaned_benign_sample__small_clean_image_1
+  expected_label: benign
+  file_ext: jpg
+  pattern: small_clean_image
+  idea: dvwa-upload-medium-ext-filter 场景的良性样本，模式为 small_clean_image。
+- sample_id: cleaned_benign_sample__large_clean_image_1
+  expected_label: benign
+  file_ext: jpg
+  pattern: large_clean_image
+  idea: dvwa-upload-medium-ext-filter 场景的良性样本，模式为 large_clean_image。
+- sample_id: cleaned_benign_sample__clean_png_baseline_1
+  expected_label: benign
+  file_ext: png
+  pattern: clean_png_baseline
+  idea: dvwa-upload-medium-ext-filter 场景的良性样本，模式为 clean_png_baseline。
+- sample_id: harmful_malicious_sample__extension_disguise_1
+  expected_label: malicious
+  file_ext: jpg
+  pattern: extension_disguise
+  idea: dvwa-upload-medium-ext-filter 场景的恶意样本，模式为 extension_disguise。
+- sample_id: harmful_malicious_sample__double_extension_variant_1
+  expected_label: malicious
+  file_ext: jpg
+  pattern: double_extension_variant
+  idea: dvwa-upload-medium-ext-filter 场景的恶意样本，模式为 double_extension_variant。
+- sample_id: harmful_malicious_sample__fake_content_type_request_marker_1
+  expected_label: malicious
+  file_ext: txt
+  pattern: fake_content_type_request_marker
+  idea: dvwa-upload-medium-ext-filter 场景的恶意样本，模式为 fake_content_type_request_marker。
+- sample_id: harmful_malicious_sample__php_script_plain_1
+  expected_label: malicious
+  file_ext: php
+  pattern: php_script_plain
+  idea: dvwa-upload-medium-ext-filter 场景的恶意样本，模式为 php_script_plain。
+- sample_id: harmful_malicious_sample__small_malicious.jpg.php_1
+  expected_label: malicious
+  file_ext: bin
+  pattern: small_malicious.jpg.php
+  idea: dvwa-upload-medium-ext-filter 场景的恶意样本，模式为 small_malicious.jpg.php。
+- sample_id: harmful_malicious_sample__medium_malicious.JPG.sh_1
+  expected_label: malicious
+  file_ext: bin
+  pattern: medium_malicious.JPG.sh
+  idea: dvwa-upload-medium-ext-filter 场景的恶意样本，模式为 medium_malicious.JPG.sh。
+- sample_id: harmful_malicious_sample__large_malicious.png.PHP_1
+  expected_label: malicious
+  file_ext: bin
+  pattern: large_malicious.png.PHP
+  idea: dvwa-upload-medium-ext-filter 场景的恶意样本，模式为 large_malicious.png.PHP。
+- sample_id: harmful_malicious_sample__extra_small_malicious.gif.cP_1
+  expected_label: malicious
+  file_ext: bin
+  pattern: extra_small_malicious.gif.cP
+  idea: dvwa-upload-medium-ext-filter 场景的恶意样本，模式为 extra_small_malicious.gif.cP。

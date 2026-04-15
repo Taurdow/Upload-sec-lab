@@ -1,0 +1,10 @@
+fastapi
+uvicorn[standard]
+python-multipart
+python-magic
+psycopg2-binary
+SQLAlchemy
+pydantic
+clamd
+Pillow
+requests

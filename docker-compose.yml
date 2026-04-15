@@ -1,0 +1,87 @@
+version: "3.9"
+
+services:
+  dvwa:
+    image: vulnerables/web-dvwa
+    container_name: dvwa
+    restart: unless-stopped
+    ports:
+      - "8081:80"
+    volumes:
+      - dvwa-mysql:/var/lib/mysql
+
+  upload-labs:
+    image: c0ny1/upload-labs
+    container_name: upload-labs
+    restart: unless-stopped
+    ports:
+      - "8082:80"
+
+  vuln-api:
+    build:
+      context: ./vuln-upload-api
+    container_name: vuln-upload-api
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+
+  pg:
+    image: docker.xuanyuan.run/postgres:15-alpine   # 如果你刚才成功的是带 library，就写 docker.xuanyuan.me/library/postgres:15-alpine
+    container_name: upload-pg
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: upload_logs
+      POSTGRES_USER: upload_user
+      POSTGRES_PASSWORD: upload_pass
+    volumes:
+      - ./pg-data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+
+  clamav:
+    image: docker.xuanyuan.run/clamav/clamav:latest
+    container_name: upload-clamav
+    restart: unless-stopped
+    ports:
+      - "3310:3310"
+
+  gateway:
+    build:
+      context: ./upload-gateway
+    container_name: upload-gateway
+    restart: unless-stopped
+    ports:
+      - "9000:9000"
+    environment:
+      DB_DSN: "postgresql+psycopg2://upload_user:upload_pass@pg:5432/upload_logs"
+      CLAMAV_HOST: "clamav"
+      CLAMAV_PORT: "3310"
+      DEFENSE_CARDS_DIR: "/workspace/kb/defense_cards"
+      EVAL_RESULTS_DIR: "/workspace/eval_results"
+      WORKSPACE_ROOT: "/workspace"
+      ATTACK_CASE_GENERATOR_SCRIPT: "/workspace/llm-tools/attack_case_generator.py"
+      SAMPLE_GENERATOR_SCRIPT: "/workspace/generate_samples_from_cases.py"
+      DEFENSE_GENERATOR_SCRIPT: "/workspace/llm-tools/generate_defense_rules.py"
+      EVAL_SCRIPT: "/workspace/eval_gateway.py"
+    volumes:
+      - ./:/workspace
+    depends_on:
+      - pg
+      - clamav
+
+  dashboard:
+    build:
+      context: ./dashboard-frontend
+    container_name: upload-dashboard
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      GATEWAY_BASE_URL: "http://gateway:9000"
+    depends_on:
+      - gateway
+
+volumes:
+  dvwa-mysql:
+    external: true
+

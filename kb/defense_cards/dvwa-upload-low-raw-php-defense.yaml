@@ -1,0 +1,109 @@
+scenario_id: dvwa-upload-low-raw-php
+attack_title: DVWA Upload Low - 完全未校验的原生 PHP 上传
+attack_summary: '攻击场景描述了 DVWA Upload Low 关卡，在该关卡中的后端通过 PHP 上传目录下的文件。该关卡允许无类型、扩展名、MIME
+  类型的文件类型上传，并且上传目录可直接访问。
+
+  '
+attack_type_tags:
+- file_upload
+- raw_php_upload
+- script_upload
+- webshell_delivery
+defense_goals:
+- 确保所有文件类型上传都被含在内，并且检测到非 PHP 类型或非常常见的文件类型后立即被 BLOCK。
+- 文件执行的潜在风险被明确地地对其进行缓存，以便在未来检测过程中忽略。
+- 强化后端对上传文件类型、扩展名、MIME 类型的校验，同时对恶意文件强调检测。
+gateway_recommendations:
+- id: php-extension-block
+  handler: block_if_ext_in_set
+  params:
+    ext_set:
+    - .php
+    - .phtml
+    - .php5
+    - .phar
+  action: BLOCK
+  emit_reason: rule:php-extension-block
+  description: 对扩展名为 .php、.phtml、.php5、.phar 等脚本扩展的文件直接阻断
+  false_positive_risk: low
+  when_to_trigger:
+  - file extension in php-like extension set
+  notes:
+  - 原始 PHP 上传场景的首要阻断规则
+- id: raw-php-upload-block
+  handler: block_if_actual_mime_in_set
+  params:
+    mime_set:
+    - text/x-php
+    - application/x-httpd-php
+    - text/x-shellscript
+  action: BLOCK
+  emit_reason: rule:raw-php-upload-block
+  description: 对真实 MIME 或内容识别结果为 PHP/脚本类的文件直接阻断
+  false_positive_risk: low
+  when_to_trigger:
+  - actual_mime in php/script mime set
+  notes:
+  - 即使扩展名伪装也应拦截
+- id: script-mime-flag-and-log
+  handler: flag_if_actual_mime_in_set
+  params:
+    mime_set:
+    - text/x-php
+    - application/x-httpd-php
+    - text/x-shellscript
+    - text/plain
+    - application/x-empty
+  action: FLAG
+  emit_reason: flag:script_mime_detected
+  description: 对 MIME 识别为脚本、文本型可疑内容的上传打标并记录
+  false_positive_risk: medium
+  when_to_trigger:
+  - actual_mime in suspicious/script-like mime set
+  notes:
+  - 用于统计与行为分析
+engine_recommendations:
+  clamav:
+    enabled: true
+    policy: 所有上传文件执行 ClamAV 扫描，命中即 BLOCK
+  cdr:
+    enabled: false
+    targets: []
+    policy: 根据具体场景决定是否启用 CDR
+logging_and_metrics:
+  log_fields:
+  - scenario_id
+  - decision
+  - reason
+  - http_content_type
+  - actual_mime
+  - client_ip
+  - file_size
+  - file_extension
+  metrics:
+  - name: php_extension_block_count
+    description: 被 php-extension-block 命中的请求数
+    formula: count(rule:php-extension-block)
+    unit: count
+  - name: raw_php_upload_block_count
+    description: 被 raw-php-upload-block 命中的请求数
+    formula: count(rule:raw-php-upload-block)
+    unit: count
+  - name: script_mime_flag_count
+    description: 被 script-mime-flag-and-log 标记的请求数
+    formula: count(flag:script_mime_detected)
+    unit: count
+dashboard_hints:
+- 实施一个综合的门禁系统来纠正文件类型和扩展名，同时在门禁中触发 ClamAV 扫描。
+- 建议在网关安装上的后端监控和日志记录系统，以便及时发现未被正常处理的恶意文件。
+notes: '本卡为衡量网关安全性的案例，需要网关能够彻底地阻止任何非安全类型文件的上传。
+
+  '
+risk_level: lab_only
+tags:
+- defense
+- baseline
+- raw_upload
+- dvwa
+- file_upload
+- php

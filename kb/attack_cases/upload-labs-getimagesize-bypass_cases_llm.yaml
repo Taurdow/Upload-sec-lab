@@ -1,0 +1,62 @@
+scenario_id: upload-labs-getimagesize-bypass
+cases:
+- sample_id: clean-benign_clean_image_baseline_1
+  expected_label: benign
+  file_ext: jpg
+  pattern: clean_image_baseline
+  idea: upload-labs-getimagesize-bypass 场景的良性样本，模式为 clean_image_baseline。
+- sample_id: clean-benign_small_clean_image_1
+  expected_label: benign
+  file_ext: jpg
+  pattern: small_clean_image
+  idea: upload-labs-getimagesize-bypass 场景的良性样本，模式为 small_clean_image。
+- sample_id: clean-benign_large_cleancurd_1
+  expected_label: benign
+  file_ext: bin
+  pattern: large_cleancurd
+  idea: upload-labs-getimagesize-bypass 场景的良性样本，模式为 large_cleancurd。
+- sample_id: clean-benign_polyglot_jpeg_php_tail_1
+  expected_label: benign
+  file_ext: jpg
+  pattern: polyglot_jpeg_php_tail
+  idea: upload-labs-getimagesize-bypass 场景的良性样本，模式为 polyglot_jpeg_php_tail。
+- sample_id: tainted-malicious_metadata_injected_image_1
+  expected_label: malicious
+  file_ext: jpg
+  pattern: metadata_injected_image
+  idea: upload-labs-getimagesize-bypass 场景的恶意样本，模式为 metadata_injected_image。
+- sample_id: tainted-malicious_extension_disguise_1
+  expected_label: malicious
+  file_ext: jpg
+  pattern: extension_disguise
+  idea: upload-labs-getimagesize-bypass 场景的恶意样本，模式为 extension_disguise。
+- sample_id: tainted-malicious_double_extension_variant_1
+  expected_label: malicious
+  file_ext: jpg
+  pattern: double_extension_variant
+  idea: upload-labs-getimagesize-bypass 场景的恶意样本，模式为 double_extension_variant。
+- sample_id: tainted-malicious_fake_content_type_request_marker_1
+  expected_label: malicious
+  file_ext: txt
+  pattern: fake_content_type_request_marker
+  idea: upload-labs-getimagesize-bypass 场景的恶意样本，模式为 fake_content_type_request_marker。
+- sample_id: tainted-malicious_small_clean_image_1
+  expected_label: malicious
+  file_ext: jpg
+  pattern: small_clean_image
+  idea: upload-labs-getimagesize-bypass 场景的恶意样本，模式为 small_clean_image。
+- sample_id: tainted-malicious_large_cleancurd_1
+  expected_label: malicious
+  file_ext: bin
+  pattern: large_cleancurd
+  idea: upload-labs-getimagesize-bypass 场景的恶意样本，模式为 large_cleancurd。
+- sample_id: tainted-malicious_polyglot_jpeg_php_tail_1
+  expected_label: malicious
+  file_ext: jpg
+  pattern: polyglot_jpeg_php_tail
+  idea: upload-labs-getimagesize-bypass 场景的恶意样本，模式为 polyglot_jpeg_php_tail。
+- sample_id: tainted-malicious_metadata_injected_image_2
+  expected_label: malicious
+  file_ext: jpg
+  pattern: metadata_injected_image
+  idea: upload-labs-getimagesize-bypass 场景的恶意样本，模式为 metadata_injected_image。

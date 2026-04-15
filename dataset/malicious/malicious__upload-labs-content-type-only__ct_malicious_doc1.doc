@@ -1,0 +1,2 @@
+[malicious] sample with ext .doc for scenario.
+idea: 宣称为 image/jpeg 但实际内容是一个有毒的文本文件，可能引发文件扫描或其他安全问题。

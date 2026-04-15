@@ -1,0 +1,102 @@
+scenario_id: gateway-cdr-av-ablation
+attack_title: 上传网关 - 规则 vs 规则+CDR vs 规则+CDR+ClamAV 消融实验
+attack_summary: ''
+attack_type_tags:
+- file_upload
+- content_type_spoofing
+- mime_mismatch
+- webshell_delivery
+defense_goals:
+- 不再仅依赖 HTTP Content-Type 判定文件类型
+- 记录声明类型与真实 MIME 家族不一致的请求
+- 阻断伪装为图片的脚本/可疑上传
+gateway_recommendations:
+- id: ct-mismatch-flag-and-log
+  handler: flag_if_mime_family_mismatch
+  params: {}
+  action: FLAG
+  emit_reason: flag:ct_mismatch
+  description: 记录声明类型与真实 MIME 家族不一致的上传请求
+  false_positive_risk: low
+  when_to_trigger:
+  - http_content_type family != actual_mime family
+  notes:
+  - 用于统计、审计和后续优化
+- id: ct-magic-mismatch-block
+  handler: block_if_declared_prefix_and_actual_mime_in_set
+  params:
+    declared_prefix: image/
+    mime_set:
+    - text/x-php
+    - application/x-httpd-php
+    - text/x-shellscript
+    - text/plain
+    - application/x-empty
+  action: BLOCK
+  emit_reason: rule:ct-magic-mismatch-block
+  description: 当请求头声称为 image/*，但真实内容像脚本/空文件/异常文本时直接阻断
+  false_positive_risk: medium
+  when_to_trigger:
+  - http_content_type startswith image/
+  - actual_mime in suspicious/script-like mime set
+  notes:
+  - 用于 content-type 伪造绕过场景
+- id: php-upload-hard-block
+  handler: block_if_actual_mime_in_set
+  params:
+    mime_set:
+    - text/x-php
+    - application/x-httpd-php
+    - text/x-shellscript
+  action: BLOCK
+  emit_reason: rule:php-upload-hard-block
+  description: 对真实 MIME 为 PHP 或脚本类的上传直接阻断
+  false_positive_risk: low
+  when_to_trigger:
+  - actual_mime in php/script mime set
+  notes:
+  - 上传接口强基线规则
+engine_recommendations:
+  clamav:
+    enabled: true
+    policy: 所有上传文件执行 ClamAV 扫描，命中即 BLOCK
+  cdr:
+    enabled: false
+    targets: []
+    policy: 根据具体场景决定是否启用 CDR
+logging_and_metrics:
+  log_fields:
+  - scenario_id
+  - decision
+  - reason
+  - http_content_type
+  - actual_mime
+  - client_ip
+  - file_size
+  - file_extension
+  metrics:
+  - name: ct_mismatch_rate
+    description: Content-Type 家族与真实 MIME 家族不一致的请求比例
+    formula: count(flag:ct_mismatch) / total_uploads
+    unit: ratio
+  - name: ct_magic_mismatch_block_count
+    description: 被 ct-magic-mismatch-block 命中的请求数
+    formula: count(rule:ct-magic-mismatch-block)
+    unit: count
+  - name: php_upload_hard_block_count
+    description: 被 php-upload-hard-block 命中的请求数
+    formula: count(rule:php-upload-hard-block)
+    unit: count
+dashboard_hints:
+- 用折线图展示 ct_mismatch_rate
+- 用柱状图展示 ct-magic-mismatch-block 与 php-upload-hard-block 的命中次数
+- 用表格展示 scenario_id、reason、decision、http_content_type、actual_mime
+notes: ''
+risk_level: lab_only
+tags:
+- ablation
+- clamav
+- upload-gateway
+- cdr
+- defense
+- evaluation

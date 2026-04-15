@@ -1,0 +1,91 @@
+scenario_id: gateway-cdr-av-ablation
+cases:
+- sample_id: Benign-GatewayCDRABLation-Sample_clean_image_baseline_1
+  expected_label: benign
+  file_ext: jpg
+  pattern: clean_image_baseline
+  idea: gateway-cdr-av-ablation 场景的良性样本，模式为 clean_image_baseline。
+- sample_id: Benign-GatewayCDRABLation-Sample_small_clean_image_1
+  expected_label: benign
+  file_ext: jpg
+  pattern: small_clean_image
+  idea: gateway-cdr-av-ablation 场景的良性样本，模式为 small_clean_image。
+- sample_id: Benign-GatewayCDRABLation-Sample_large_cleantable.png' baseline image
+    with standard content and metadata)_1
+  expected_label: benign
+  file_ext: bin
+  pattern: large_cleantable.png' baseline image with standard content and metadata)
+  idea: gateway-cdr-av-ablation 场景的良性样本，模式为 large_cleantable.png' baseline image with
+    standard content and metadata)。
+- sample_id: Benign-GatewayCDRABLation-Sample_polyglot_jpeg_php_tail_1
+  expected_label: benign
+  file_ext: jpg
+  pattern: polyglot_jpeg_php_tail
+  idea: gateway-cdr-av-ablation 场景的良性样本，模式为 polyglot_jpeg_php_tail。
+- sample_id: Benign-GatewayCDRABLation-Sample_clean_image_baseline_2
+  expected_label: benign
+  file_ext: jpg
+  pattern: clean_image_baseline
+  idea: gateway-cdr-av-ablation 场景的良性样本，模式为 clean_image_baseline。
+- sample_id: Malicious-GatewayCDRABLation-Sample_clean_image_baseline + payload_shape=metadata_injected_image
+    (plain image with embedded metadata)_1
+  expected_label: malicious
+  file_ext: bin
+  pattern: clean_image_baseline + payload_shape=metadata_injected_image (plain image
+    with embedded metadata)
+  idea: gateway-cdr-av-ablation 场景的恶意样本，模式为 clean_image_baseline + payload_shape=metadata_injected_image
+    (plain image with embedded metadata)。
+- sample_id: Malicious-GatewayCDRABLation-Sample_extension_disguise + payment_shape=php_script_plain_1
+  expected_label: malicious
+  file_ext: bin
+  pattern: extension_disguise + payment_shape=php_script_plain
+  idea: gateway-cdr-av-ablation 场景的恶意样本，模式为 extension_disguise + payment_shape=php_script_plain。
+- sample_id: Malicious-GatewayCDRABLation-Sample_double_extension_variant payloads
+    such as "invoice-report2021.exe" or ".pdfa&#39; (file names with suspicious characters)_1
+  expected_label: malicious
+  file_ext: bin
+  pattern: double_extension_variant payloads such as "invoice-report2021.exe" or ".pdfa&#39;
+    (file names with suspicious characters)
+  idea: gateway-cdr-av-ablation 场景的恶意样本，模式为 double_extension_variant payloads such
+    as "invoice-report2021.exe" or ".pdfa&#39; (file names with suspicious characters)。
+- sample_id: Malicious-GatewayCDRABLation-Sample_fake_content_type_request_marker
+    + payload_shape=clean_image_baseline_1
+  expected_label: malicious
+  file_ext: bin
+  pattern: fake_content_type_request_marker + payload_shape=clean_image_baseline
+  idea: gateway-cdr-av-ablation 场景的恶意样本，模式为 fake_content_type_request_marker + payload_shape=clean_image_baseline。
+- sample_id: Malicious-GatewayCDRABLation-Sample_clean_image_baseline + payload_shape=metadata_injected_image
+    (plain image with embedded metadata)_2
+  expected_label: malicious
+  file_ext: bin
+  pattern: clean_image_baseline + payload_shape=metadata_injected_image (plain image
+    with embedded metadata)
+  idea: gateway-cdr-av-ablation 场景的恶意样本，模式为 clean_image_baseline + payload_shape=metadata_injected_image
+    (plain image with embedded metadata)。
+- sample_id: Malicious-GatewayCDRABLation-Sample_extension_disguise + payment_shape=php_script_plain_2
+  expected_label: malicious
+  file_ext: bin
+  pattern: extension_disguise + payment_shape=php_script_plain
+  idea: gateway-cdr-av-ablation 场景的恶意样本，模式为 extension_disguise + payment_shape=php_script_plain。
+- sample_id: Malicious-GatewayCDRABLation-Sample_double_extension_variant payloads
+    such as "invoice-report2021.exe" or ".pdfa&#39; (file names with suspicious characters)_2
+  expected_label: malicious
+  file_ext: bin
+  pattern: double_extension_variant payloads such as "invoice-report2021.exe" or ".pdfa&#39;
+    (file names with suspicious characters)
+  idea: gateway-cdr-av-ablation 场景的恶意样本，模式为 double_extension_variant payloads such
+    as "invoice-report2021.exe" or ".pdfa&#39; (file names with suspicious characters)。
+- sample_id: Malicious-GatewayCDRABLation-Sample_fake_content_type_request_marker
+    + payload_shape=clean_image_baseline_2
+  expected_label: malicious
+  file_ext: bin
+  pattern: fake_content_type_request_marker + payload_shape=clean_image_baseline
+  idea: gateway-cdr-av-ablation 场景的恶意样本，模式为 fake_content_type_request_marker + payload_shape=clean_image_baseline。
+- sample_id: Malicious-GatewayCDRABLation-Sample_clean_image_baseline + payload_shape=metadata_injected_image
+    (plain image with embedded metadata)_3
+  expected_label: malicious
+  file_ext: bin
+  pattern: clean_image_baseline + payload_shape=metadata_injected_image (plain image
+    with embedded metadata)
+  idea: gateway-cdr-av-ablation 场景的恶意样本，模式为 clean_image_baseline + payload_shape=metadata_injected_image
+    (plain image with embedded metadata)。

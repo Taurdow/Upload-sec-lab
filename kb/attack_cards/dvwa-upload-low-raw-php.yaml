@@ -1,0 +1,63 @@
+id: dvwa-upload-low-raw-php
+title: DVWA Upload Low - 完全未校验的原生 PHP 上传
+
+target:
+  app: dvwa
+  module: file_upload
+  level: low
+  env: docker-lab
+  constraints:
+    - 后端几乎不做类型/扩展名/MIME 校验
+    - 上传目录可直接通过 HTTP 访问，并且可以执行脚本
+
+weaknesses:
+  - 缺少任何对文件类型的限制，允许任意可执行脚本上传
+  - 上传目录权限配置不当，可被直接访问和执行
+
+preconditions:
+  - 攻击者能访问 DVWA Upload Low 关卡
+  - Web 服务器配置为执行上传目录下的脚本（如 .php）
+
+attack_ideas:
+  - description: 直接上传后端可执行脚本作为文件
+    file_types: [php]
+    payload_shape: |
+      典型实验 payload：一个非常简单的 PHP 命令执行脚本。
+      仅用于测试上传网关/防御系统是否能阻断脚本类文件上传。
+    notes:
+      - 在本地靶场上，这种方式几乎百分百成功。
+      - 在你的系统实验中，可作为“无网关基线”的起点。
+
+detection_signals:
+  - 扩展名为 .php, .php3 等脚本类型，应视为高危
+  - MIME 和魔数与图片等常规资源不匹配
+  - ClamAV 可以识别典型 webshell 测试样本
+
+gateway_focus:
+  what_to_test:
+    - 规则：扩展名黑名单/白名单是否工作
+    - MIME/魔数：脚本文件是否被识别为非安全类型
+    - ClamAV：是否能查出典型 webshell 测试样本
+  expected_gateway_behavior:
+    - 所有纯脚本上传（.php 等）必须被 BLOCK
+    - verdict 应为 BLOCK，reasons 中包含 bad_ext 与/或 bad_mime
+  dataset_hint:
+    - 在 dataset/malicious 中放置 1–2 个简单的 webshell.php 做为恶意样本
+    - 在 dataset/benign 中放置若干正常 jpg/png 用于对比
+
+llm_guidance:
+  prompt_hint: |
+    本卡描述的是 DVWA Upload Low 关卡：后端不做任何文件类型校验。
+    请给出用于测试上传安全网关的样本构造思路，重点是：
+    - 直接脚本文件（如 .php）上传
+    - 脚本内容尽量简单，便于 ClamAV 或规则识别
+    输出仅用于本地靶场与防御评估，不面向真实系统。
+
+tags:
+  - dvwa
+  - file_upload
+  - raw_upload
+  - php
+  - baseline
+
+risk_level: lab_only

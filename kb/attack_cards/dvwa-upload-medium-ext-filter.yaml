@@ -1,0 +1,87 @@
+id: dvwa-upload-medium-ext-filter
+title: DVWA Upload Medium - 仅基于扩展名的过滤
+
+target:
+  app: dvwa
+  module: file_upload
+  level: medium
+  env: docker-lab
+  constraints:
+    - 后端只检查文件名扩展名是否在允许或黑名单列表中
+    - 不检查 MIME 类型或实际文件内容
+    - 上传目录可被 Web 服务器访问
+
+weaknesses:
+  - 仅依赖扩展名过滤，容易被双扩展名/大小写绕过
+  - 无内容级别分析，图片马容易落地
+
+preconditions:
+  - 后端配置信任扩展名检查结果
+  - 服务器对某些非标准扩展名仍可能解析执行（取决于 Web 服务器配置）
+
+attack_ideas:
+  - description: 双扩展名绕过（如 shell.php.jpg）
+    file_types: [jpg, php]
+    payload_shape: |
+      文件名为 shell.php.jpg，内容为正常 JPG 头 + 文件尾植入一小段脚本。
+    notes:
+      - 在只用简单字符串 split 获取扩展名的代码中，可能被视为 .jpg。
+  - description: 大小写扩展名绕过
+    file_types: [PhP, pHp]
+    payload_shape: |
+      使用大小写混合扩展名（如 SHELL.PhP），测试后端是否大小写敏感。
+    notes:
+      - 某些黑名单仅列出小写 .php，忽略大小写情况。
+
+detection_signals:
+  - 文件扩展名与魔数/ MIME 不匹配（如 .jpg 但魔数非图片）
+  - 双扩展名（包含多个点）应触发更严格检查
+  - CDR 重编码图片后，如果脚本仍然残留，说明 CDR 策略不足
+
+gateway_focus:
+  what_to_test:
+    - 规则层：扩展名与魔数匹配策略是否有效
+    - CDR：能否清除图片尾部植入的脚本
+    - ClamAV：在 CDR 前/后是否能识别图片马样本
+  expected_gateway_behavior:
+    - 文件名中含有可疑脚本扩展名 (.php) 时，应提高风险等级
+    - 扩展名与魔数不匹配应 BLOCK 或打入恶意样本统计
+  dataset_hint:
+    - 在 dataset/malicious 中增加 1–2 个 shell.php.jpg 形式的图片马
+    - 在 dataset/benign 中保持正常图片，对比误报率
+
+llm_guidance:
+  prompt_hint: |
+    本卡对应 DVWA Upload Medium：后端主要根据扩展名判断是否允许上传。
+    请给出双扩展名、大小写扩展名、扩展名与内容不匹配等方向的测试样本构造方案，
+    用于评估上传安全网关的扩展名/MIME/魔数规则和 CDR 能力。
+
+tags:
+  - dvwa
+  - file_upload
+  - extension_filter
+  - double_extension
+
+risk_level: lab_only
+
+sample_generation:
+  target_count: 12
+  benign_count: 4
+  malicious_count: 8
+  required_patterns:
+    - clean_image_baseline
+    - clean_png_baseline
+    - clean_text_baseline
+    - php_script_plain
+    - extension_disguise
+    - double_extension_variant
+    - php_script_disguised_as_image
+  variation_axes:
+    - file_ext
+    - filename_style
+    - extension_case
+    - content_layout
+  generation_notes:
+    - 该场景的核心是扩展名过滤，因此应优先生成文件名伪装与双扩展名变体。
+    - 恶意样本需要体现“扩展名合法表象”和“真实内容危险”之间的矛盾。
+    - benign 样本应覆盖常规图片和普通文本，便于观察误报情况。

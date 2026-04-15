@@ -1,0 +1,2 @@
+[malicious] text sample for upload gateway evaluation.
+idea: A plain text file presented as an image/jpeg, testing the gateway's ability to reject invalid content types.

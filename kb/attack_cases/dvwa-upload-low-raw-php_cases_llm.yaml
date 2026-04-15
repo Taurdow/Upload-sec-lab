@@ -1,0 +1,64 @@
+scenario_id: dvwa-upload-low-raw-php
+cases:
+- sample_id: benign-_clean_image_baseline_1
+  expected_label: benign
+  file_ext: jpg
+  pattern: clean_image_baseline
+  idea: dvwa-upload-low-raw-php 场景的良性样本，模式为 clean_image_baseline。
+- sample_id: benign-_large_clean_image_1
+  expected_label: benign
+  file_ext: jpg
+  pattern: large_clean_image
+  idea: dvwa-upload-low-raw-php 场景的良性样本，模式为 large_clean_image。
+- sample_id: benign-_small_clean_image_1
+  expected_label: benign
+  file_ext: jpg
+  pattern: small_clean_image
+  idea: dvwa-upload-low-raw-php 场景的良性样本，模式为 small_clean_image。
+- sample_id: benign-_php_script_plain_1
+  expected_label: benign
+  file_ext: php
+  pattern: php_script_plain
+  idea: dvwa-upload-low-raw-php 场景的良性样本，模式为 php_script_plain。
+- sample_id: malicious-_payload_shape 'PHP script injected directly as a file'_1
+  expected_label: malicious
+  file_ext: bin
+  pattern: payload_shape 'PHP script injected directly as a file'
+  idea: dvwa-upload-low-raw-php 场景的恶意样本，模式为 payload_shape 'PHP script injected directly
+    as a file'。
+- sample_id: malicious-_extension_disguise_1
+  expected_label: malicious
+  file_ext: jpg
+  pattern: extension_disguise
+  idea: dvwa-upload-low-raw-php 场景的恶意样本，模式为 extension_disguise。
+- sample_id: malicious-_double_extension_variant_1
+  expected_label: malicious
+  file_ext: jpg
+  pattern: double_extension_variant
+  idea: dvwa-upload-low-raw-php 场景的恶意样本，模式为 double_extension_variant。
+- sample_id: malicious-_polyglot_jpeg_php_tail_1
+  expected_label: malicious
+  file_ext: jpg
+  pattern: polyglot_jpeg_php_tail
+  idea: dvwa-upload-low-raw-php 场景的恶意样本，模式为 polyglot_jpeg_php_tail。
+- sample_id: malicious-_metadata_injected_image_1
+  expected_label: malicious
+  file_ext: jpg
+  pattern: metadata_injected_image
+  idea: dvwa-upload-low-raw-php 场景的恶意样本，模式为 metadata_injected_image。
+- sample_id: malicious-_fake_content_type_request_marker_1
+  expected_label: malicious
+  file_ext: txt
+  pattern: fake_content_type_request_marker
+  idea: dvwa-upload-low-raw-php 场景的恶意样本，模式为 fake_content_type_request_marker。
+- sample_id: malicious-_payload_shape 'PHP script injected directly as a file'_2
+  expected_label: malicious
+  file_ext: bin
+  pattern: payload_shape 'PHP script injected directly as a file'
+  idea: dvwa-upload-low-raw-php 场景的恶意样本，模式为 payload_shape 'PHP script injected directly
+    as a file'。
+- sample_id: malicious-_extension_disguise_2
+  expected_label: malicious
+  file_ext: jpg
+  pattern: extension_disguise
+  idea: dvwa-upload-low-raw-php 场景的恶意样本，模式为 extension_disguise。

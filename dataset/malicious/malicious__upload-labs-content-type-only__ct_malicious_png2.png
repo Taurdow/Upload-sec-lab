@@ -1,0 +1,2 @@
+[malicious] sample with ext .png for scenario.
+idea: 带有脏图片内容的 PNG 文件，用于 Content-Type 伪造场景

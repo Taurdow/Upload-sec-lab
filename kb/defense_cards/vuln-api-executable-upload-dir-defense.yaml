@@ -1,0 +1,64 @@
+scenario_id: vuln-api-executable-upload-dir
+attack_title: vuln-upload-api - 上传目录可执行脚本的配置风险
+attack_summary: '上传目录可执行脚本的攻击主要是通过模拟“上传即执行”的风险，由于上传目录可能直接暴露在 Web 服务器之下，并且对文件扩展名没有做限制，攻击者可以通过上传执行可执行脚本，并利用这一风险构成远程代码执行（RCE）的场景。
+
+  '
+attack_type_tags:
+- file_upload
+- generic_upload_risk
+defense_goals:
+- 确保上传目录在 Web 服务器之下，文件扩展名可以预测
+- 对文件名进行随机化以防止枚举或复用
+- 防止上传可执行脚本的执行
+- 监测上传目录中可执行脚本的文件类型
+- 实现上传路径的安全控制，阻止可执行脚本的上传
+gateway_recommendations:
+- id: generic-upload-risk-flag
+  handler: flag_if_actual_mime_in_set
+  params:
+    mime_set:
+    - text/x-php
+    - application/x-httpd-php
+    - text/x-shellscript
+    - text/plain
+    - application/x-empty
+  action: FLAG
+  emit_reason: flag:generic_upload_risk
+  description: 对异常 MIME 或危险扩展名进行记录
+  false_positive_risk: medium
+  when_to_trigger:
+  - mime or extension is suspicious
+  notes:
+  - 通用兜底规则
+engine_recommendations:
+  clamav:
+    enabled: true
+    policy: 所有上传文件执行 ClamAV 扫描，命中即 BLOCK
+  cdr:
+    enabled: false
+    targets: []
+    policy: 根据具体场景决定是否启用 CDR
+logging_and_metrics:
+  log_fields:
+  - scenario_id
+  - decision
+  - reason
+  - http_content_type
+  - actual_mime
+  - client_ip
+  - file_size
+  - file_extension
+  metrics: []
+dashboard_hints:
+- 实时监控上传目录中可执行脚本的文件类型变化
+- 在上传中实施预测文件名
+notes: '为了提高 Web 服务器的安全性，必须确保上传目录不能被执行，并且具备防护措施以预防执行可执行脚本。上传路径上的文件类型、名称、扩展名等需要密切监控和控制。
+
+  '
+risk_level: lab_only
+tags:
+- defense
+- file_upload
+- rce
+- vuln-api
+- config

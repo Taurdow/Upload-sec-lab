@@ -1,0 +1,105 @@
+scenario_id: upload-labs-getimagesize-bypass
+attack_title: upload-labs - 通过 getimagesize/exif_imagetype 的图片检测绕过
+attack_summary: '上传场景中使用 getimagesize/exif_imagetype 的图片检测方法可以被绕过，而无需依赖敏感软件 ClamAV
+  进行防御。
+
+  '
+attack_type_tags:
+- file_upload
+- content_type_spoofing
+- mime_mismatch
+- webshell_delivery
+defense_goals:
+- 确保图片检测涉及到文件头与基本结构，而不是仅仅依赖文件头信息。
+- 对于可疑内容的嵌入，提供防御系统能够清理或检测到的基线样本。
+- 实施额外的防御机制，如结构化文件分析，以防攻击者利用多种替代文件类型。
+gateway_recommendations:
+- id: ct-mismatch-flag-and-log
+  handler: flag_if_mime_family_mismatch
+  params: {}
+  action: FLAG
+  emit_reason: flag:ct_mismatch
+  description: 记录声明类型与真实 MIME 家族不一致的上传请求
+  false_positive_risk: low
+  when_to_trigger:
+  - http_content_type family != actual_mime family
+  notes:
+  - 用于统计、审计和后续优化
+- id: ct-magic-mismatch-block
+  handler: block_if_declared_prefix_and_actual_mime_in_set
+  params:
+    declared_prefix: image/
+    mime_set:
+    - text/x-php
+    - application/x-httpd-php
+    - text/x-shellscript
+    - text/plain
+    - application/x-empty
+  action: BLOCK
+  emit_reason: rule:ct-magic-mismatch-block
+  description: 当请求头声称为 image/*，但真实内容像脚本/空文件/异常文本时直接阻断
+  false_positive_risk: medium
+  when_to_trigger:
+  - http_content_type startswith image/
+  - actual_mime in suspicious/script-like mime set
+  notes:
+  - 用于 content-type 伪造绕过场景
+- id: php-upload-hard-block
+  handler: block_if_actual_mime_in_set
+  params:
+    mime_set:
+    - text/x-php
+    - application/x-httpd-php
+    - text/x-shellscript
+  action: BLOCK
+  emit_reason: rule:php-upload-hard-block
+  description: 对真实 MIME 为 PHP 或脚本类的上传直接阻断
+  false_positive_risk: low
+  when_to_trigger:
+  - actual_mime in php/script mime set
+  notes:
+  - 上传接口强基线规则
+engine_recommendations:
+  clamav:
+    enabled: true
+    policy: 所有上传文件执行 ClamAV 扫描，命中即 BLOCK
+  cdr:
+    enabled: false
+    targets: []
+    policy: 根据具体场景决定是否启用 CDR
+logging_and_metrics:
+  log_fields:
+  - scenario_id
+  - decision
+  - reason
+  - http_content_type
+  - actual_mime
+  - client_ip
+  - file_size
+  - file_extension
+  metrics:
+  - name: ct_mismatch_rate
+    description: Content-Type 家族与真实 MIME 家族不一致的请求比例
+    formula: count(flag:ct_mismatch) / total_uploads
+    unit: ratio
+  - name: ct_magic_mismatch_block_count
+    description: 被 ct-magic-mismatch-block 命中的请求数
+    formula: count(rule:ct-magic-mismatch-block)
+    unit: count
+  - name: php_upload_hard_block_count
+    description: 被 php-upload-hard-block 命中的请求数
+    formula: count(rule:php-upload-hard-block)
+    unit: count
+dashboard_hints:
+- 在 CDR 过程中监控大部分元数据和尾部内容被清除。
+- 在 ClamAV 检测流程中检测到的图片/元数据结合样本，并能够区分其中可疑的内容。
+notes: '针对这种图片上传攻击场景的防御策略应该包含对文件头和基本结构的全面分析，以及对可疑内容的清除或审计。此外，为了增强防御，应当考虑实施结构化文件分析以及对多种文件类型的检测。
+
+  '
+risk_level: lab_only
+tags:
+- file_upload
+- polyglot
+- defense
+- image_check
+- upload-labs

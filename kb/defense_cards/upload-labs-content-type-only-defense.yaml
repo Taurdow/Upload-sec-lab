@@ -1,0 +1,112 @@
+scenario_id: upload-labs-content-type-only
+attack_title: upload-labs - 仅依赖 HTTP Content-Type 的上传校验
+attack_summary: '上传场景仅依赖 HTTP Content-Type 进行校验导致容易的上传攻击。该攻击可利用 Client 端创建带有合理类型标注信息（比如
+  image/jpeg）但实际内容为脚本，由于 Server 端没有进一步验证文件类型，导致敏感数据能被绕过。
+
+  '
+attack_type_tags:
+- file_upload
+- content_type_spoofing
+- mime_mismatch
+- webshell_delivery
+defense_goals: '1. 对于任何不带标题或无法通过 MIME 或文件扩展名核实的请求，都应建立一个健康的默认行为，例如免费下载、存储等。
+
+  2. 网关需要能够使用魔数和内部 MIME 类型作为额外校验依据来判断上传文件的真实类型。
+
+  3. 对于发现或者存在可疑文件类型的请求，应当立即进行一系列安全性检测，包括识别脚本内容和引入的 malware。
+
+  4. 网关应该根据防御结果对每次上传进行级联学习，以优化安全性能和减少悬空时间。
+
+  '
+gateway_recommendations:
+- id: ct-mismatch-flag-and-log
+  handler: flag_if_mime_family_mismatch
+  params: {}
+  action: FLAG
+  emit_reason: flag:ct_mismatch
+  description: 记录声明类型与真实 MIME 家族不一致的上传请求
+  false_positive_risk: low
+  when_to_trigger:
+  - http_content_type family != actual_mime family
+  notes:
+  - 用于统计、审计和后续优化
+- id: ct-magic-mismatch-block
+  handler: block_if_declared_prefix_and_actual_mime_in_set
+  params:
+    declared_prefix: image/
+    mime_set:
+    - text/x-php
+    - application/x-httpd-php
+    - text/x-shellscript
+    - text/plain
+    - application/x-empty
+  action: BLOCK
+  emit_reason: rule:ct-magic-mismatch-block
+  description: 当请求头声称为 image/*，但真实内容像脚本/空文件/异常文本时直接阻断
+  false_positive_risk: medium
+  when_to_trigger:
+  - http_content_type startswith image/
+  - actual_mime in suspicious/script-like mime set
+  notes:
+  - 用于 content-type 伪造绕过场景
+- id: php-upload-hard-block
+  handler: block_if_actual_mime_in_set
+  params:
+    mime_set:
+    - text/x-php
+    - application/x-httpd-php
+    - text/x-shellscript
+  action: BLOCK
+  emit_reason: rule:php-upload-hard-block
+  description: 对真实 MIME 为 PHP 或脚本类的上传直接阻断
+  false_positive_risk: low
+  when_to_trigger:
+  - actual_mime in php/script mime set
+  notes:
+  - 上传接口强基线规则
+engine_recommendations:
+  clamav:
+    enabled: true
+    policy: 所有上传文件执行 ClamAV 扫描，命中即 BLOCK
+  cdr:
+    enabled: false
+    targets: []
+    policy: 根据具体场景决定是否启用 CDR
+logging_and_metrics:
+  log_fields:
+  - scenario_id
+  - decision
+  - reason
+  - http_content_type
+  - actual_mime
+  - client_ip
+  - file_size
+  - file_extension
+  metrics:
+  - name: ct_mismatch_rate
+    description: Content-Type 家族与真实 MIME 家族不一致的请求比例
+    formula: count(flag:ct_mismatch) / total_uploads
+    unit: ratio
+  - name: ct_magic_mismatch_block_count
+    description: 被 ct-magic-mismatch-block 命中的请求数
+    formula: count(rule:ct-magic-mismatch-block)
+    unit: count
+  - name: php_upload_hard_block_count
+    description: 被 php-upload-hard-block 命中的请求数
+    formula: count(rule:php-upload-hard-block)
+    unit: count
+dashboard_hints: "1. 创建一个实时更新的上传文件类型统计与历史数据表，以跟踪上传模式变化。\n2. 使用图表展示最新的攻击样本和防御策略效果，如何调整网关参数时能够看到直接影591834_6a75c2f2-e3b3-49cc-9faf-7d2241e3eac9\
+  \ \n"
+notes: '1. Content-Type 上传攻击是流行的，网关必须紧跟进时事。
+
+  2. 通过 ClamAV 或类似工具对内容进行深入检测，提高对恶意脚本和其他潜在威胁的识别能力。
+
+  3. 为了防止未来更多类型上传攻击，网关需要持续地优化审计系统和预处理流程。
+
+  '
+risk_level: lab_only
+tags:
+- content_type
+- file_upload
+- upload-labs
+- defense

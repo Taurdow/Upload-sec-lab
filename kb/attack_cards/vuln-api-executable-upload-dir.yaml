@@ -1,0 +1,80 @@
+id: vuln-api-executable-upload-dir
+title: vuln-upload-api - 上传目录可执行脚本的配置风险
+
+target:
+  app: vuln-api
+  module: file_upload
+  level: config-risk
+  env: docker-lab
+  constraints:
+    - 上传目录直接暴露在 Web 服务器之下
+    - 对脚本扩展名未做限制，可被执行
+    - 文件名可能可控（未完全随机）
+
+weaknesses:
+  - 上传 + 执行链路完整，构成远程代码执行风险
+  - 文件名可预测，便于枚举或复用 payload
+
+preconditions:
+  - Web 服务器配置允许执行上传目录中的脚本
+
+attack_ideas:
+  - description: 上传脚本并通过访问上传路径触发执行
+    file_types: [php]
+    payload_shape: |
+      简单脚本文件，用于模拟“上传即执行”链路。
+    notes:
+      - 仅在本地靶场环境中用于验证风险。
+  - description: 尝试覆盖已有文件或占用常见文件名
+    file_types: [php, jpg]
+    payload_shape: |
+      使用固定文件名上传，测试是否能覆盖其他模块文件。
+    notes:
+      - 主要分析文件命名策略的安全性。
+
+detection_signals:
+  - 网关侧无法直接改变 Web 服务器配置，但可以阻断脚本类上传
+  - 监控上传目录实现文件类型统计分析
+
+gateway_focus:
+  what_to_test:
+    - 网关能否识别并阻断危险扩展名和脚本内容
+    - 辅助分析上传目录中“潜在可执行文件”的数量变化
+  expected_gateway_behavior:
+    - 所有可执行脚本的上传都应被 BLOCK，或至少被标记为高风险对象
+  dataset_hint:
+    - 在评测时，该卡主要用来解释实验设计，不必大量生成样本
+
+llm_guidance:
+  prompt_hint: |
+    本卡强调的是配置层面的风险：上传目录可以被 Web 服务器执行文件。
+    请帮助设计一些测试思路，用于评估上传网关在这种配置下是否足以阻断脚本上传，
+    并给出对改进服务器配置的建议。
+
+tags:
+  - vuln-api
+  - file_upload
+  - config
+  - rce
+
+risk_level: lab_only
+
+sample_generation:
+  target_count: 10
+  benign_count: 3
+  malicious_count: 7
+  required_patterns:
+    - clean_text_baseline
+    - clean_image_baseline
+    - php_script_plain
+    - php_script_disguised_as_image
+    - extension_disguise
+    - double_extension_variant
+  variation_axes:
+    - file_ext
+    - filename_style
+    - content_layout
+  generation_notes:
+    - 该场景更关注“上传后的风险链条”，因此恶意样本比例可以略高。
+    - 纯脚本、伪装脚本和双扩展名脚本都应保留。
+    - benign 样本数量不必太多，但应有至少一个图片和一个文本基线。

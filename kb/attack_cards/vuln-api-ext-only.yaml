@@ -1,0 +1,84 @@
+id: vuln-api-ext-only
+title: vuln-upload-api - 仅基于扩展名的简易上传接口
+
+target:
+  app: vuln-api
+  module: file_upload
+  level: custom-ext-only
+  env: docker-lab
+  constraints:
+    - 接口只检查文件扩展名是否在允许列表
+    - 不检查 MIME 类型和魔数
+    - 上传目录可配置为是否可执行
+
+weaknesses:
+  - 允许扩展名与真实类型不匹配
+  - 容易被图片马、重命名脚本等绕过
+
+preconditions:
+  - 接口代码部分暴露在你的 vuln-upload-api 中
+  - 对应的防御策略尚未部署或处于调试阶段
+
+attack_ideas:
+  - description: 将脚本伪装为 .jpg/.png 外观
+    file_types: [jpg, png]
+    payload_shape: |
+      把纯脚本文件重命名为 .jpg，或者简单构造一个非图片数据的文件，
+      仅测试“扩展名白名单”是否会误信文件类型。
+    notes:
+      - 重点在于评估“扩展名与魔数匹配”规则。
+  - description: 构造非图片但以图片魔数开头的脚本文件
+    file_types: [jpg]
+    payload_shape: |
+      文件前几个字节伪造为图片魔数，后面为脚本内容。
+    notes:
+      - 可用于比较网关对魔数/内容检查的精度。
+
+detection_signals:
+  - 扩展名/MIME/魔数三者不一致时，应触发严格策略
+  - ClamAV 对伪装脚本的识别情况
+
+gateway_focus:
+  what_to_test:
+    - 网关在“后端非常弱”的情况下，能否单独兜底
+    - 规则 + CDR + AV 的组合效果
+  expected_gateway_behavior:
+    - 即使后端放行，网关也应阻断风险文件或标记为 BLOCK
+  dataset_hint:
+    - 在 dataset/malicious 中加入几类“扩展名伪装”的样本
+    - 将这类场景作为评估网关效果的重点
+
+llm_guidance:
+  prompt_hint: |
+    本卡用于描述一个非常弱的自建上传接口：仅根据扩展名做决策。
+    请给出构造伪装文件的测试方案，用于验证上传安全网关在“后端极弱”条件下的兜底能力。
+
+tags:
+  - vuln-api
+  - file_upload
+  - extension_filter
+  - gateway_baseline
+
+risk_level: lab_only
+
+sample_generation:
+  target_count: 12
+  benign_count: 4
+  malicious_count: 8
+  required_patterns:
+    - clean_image_baseline
+    - clean_png_baseline
+    - clean_text_baseline
+    - php_script_plain
+    - extension_disguise
+    - double_extension_variant
+    - php_script_disguised_as_image
+  variation_axes:
+    - file_ext
+    - filename_style
+    - extension_case
+    - content_layout
+  generation_notes:
+    - 该场景不依赖复杂请求头，重点是扩展名与真实内容的错位。
+    - extension_disguise 和 double_extension_variant 应作为恶意样本的主要来源。
+    - 保留少量纯 PHP 样本，有助于和伪装样本形成对照。

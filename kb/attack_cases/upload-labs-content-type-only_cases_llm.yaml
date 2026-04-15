@@ -1,0 +1,62 @@
+scenario_id: upload-labs-content-type-only
+cases:
+- sample_id: good_upload_clean_image_baseline_1
+  expected_label: benign
+  file_ext: jpg
+  pattern: clean_image_baseline
+  idea: upload-labs-content-type-only 场景的良性样本，模式为 clean_image_baseline。
+- sample_id: good_upload_small_clean_image_1
+  expected_label: benign
+  file_ext: jpg
+  pattern: small_clean_image
+  idea: upload-labs-content-type-only 场景的良性样本，模式为 small_clean_image。
+- sample_id: good_upload_large_clean_image_1
+  expected_label: benign
+  file_ext: jpg
+  pattern: large_clean_image
+  idea: upload-labs-content-type-only 场景的良性样本，模式为 large_clean_image。
+- sample_id: good_upload_polyglot_jpeg_php_tail_1
+  expected_label: benign
+  file_ext: jpg
+  pattern: polyglot_jpeg_php_tail
+  idea: upload-labs-content-type-only 场景的良性样本，模式为 polyglot_jpeg_php_tail。
+- sample_id: bad_upload_fake_content_type_request_marker-jpg_1
+  expected_label: malicious
+  file_ext: bin
+  pattern: fake_content_type_request_marker-jpg
+  idea: upload-labs-content-type-only 场景的恶意样本，模式为 fake_content_type_request_marker-jpg。
+- sample_id: bad_upload_php_script_plain-html.txt_1
+  expected_label: malicious
+  file_ext: bin
+  pattern: php_script_plain-html.txt
+  idea: upload-labs-content-type-only 场景的恶意样本，模式为 php_script_plain-html.txt。
+- sample_id: bad_upload_extension_disguise-invoice.pdf_1
+  expected_label: malicious
+  file_ext: bin
+  pattern: extension_disguise-invoice.pdf
+  idea: upload-labs-content-type-only 场景的恶意样本，模式为 extension_disguise-invoice.pdf。
+- sample_id: bad_upload_double_extension_variant-report.docx.zip_1
+  expected_label: malicious
+  file_ext: bin
+  pattern: double_extension_variant-report.docx.zip
+  idea: upload-labs-content-type-only 场景的恶意样本，模式为 double_extension_variant-report.docx.zip。
+- sample_id: bad_upload_metadata_injected_image-profile_pic.png/info:application/octet-stream;charset=utf-8_1
+  expected_label: malicious
+  file_ext: bin
+  pattern: metadata_injected_image-profile_pic.png/info:application/octet-stream;charset=utf-8
+  idea: upload-labs-content-type-only 场景的恶意样本，模式为 metadata_injected_image-profile_pic.png/info:application/octet-stream;charset=utf-8。
+- sample_id: bad_upload_fake_content_type_request_marker-html+xml_1
+  expected_label: malicious
+  file_ext: bin
+  pattern: fake_content_type_request_marker-html+xml
+  idea: upload-labs-content-type-only 场景的恶意样本，模式为 fake_content_type_request_marker-html+xml。
+- sample_id: bad_upload_fake_content_type_request_marker-jpg_2
+  expected_label: malicious
+  file_ext: bin
+  pattern: fake_content_type_request_marker-jpg
+  idea: upload-labs-content-type-only 场景的恶意样本，模式为 fake_content_type_request_marker-jpg。
+- sample_id: bad_upload_php_script_plain-html.txt_2
+  expected_label: malicious
+  file_ext: bin
+  pattern: php_script_plain-html.txt
+  idea: upload-labs-content-type-only 场景的恶意样本，模式为 php_script_plain-html.txt。
