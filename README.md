@@ -221,7 +221,8 @@ http://<VM_IP>:3000
 
 打开的前端仪表盘界面如下图所示：
 
-![image-20260328180600661](C:\Users\86130\AppData\Roaming\Typora\typora-user-images\image-20260328180600661.png)
+<img width="1600" height="900" alt="pre_studying-2026-03-15-16-44-55" src="https://github.com/user-attachments/assets/9852f6e7-3e2e-4fca-b7c4-b3f98dd740fc" />
+
 
 ------
 
